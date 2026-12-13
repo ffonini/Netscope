@@ -1,0 +1,20 @@
+#ambiente virtual
+.venv/
+venv/
+
+#arquivos temporários do Python
+__pycache__/
+*.py[cod]
+
+#arquivos de teste
+.pytest_cache/
+
+#histórico local de análises
+database/history.json
+
+#config local
+.env
+
+#arquivos do sistema
+.DS_Store
+Thumbs.db

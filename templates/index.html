@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta
+            name="description"
+            content="Scanner TCP educacional para redes locais autorizadas"
+        >
+        <title>NetScope - TCP Scanner</title>
+        <link
+            rel="stylesheet"
+            href="{{url_for('static', filename='css/style.css')}}"  
+        >
+    </head>
+    <body>
+        <div class="app-shell">
+            <aside class="sidebar">
+                <div class="brand">
+                    <div class="brand-mark">N</div>
+                    <div>
+                        <strong>NetScope</strong>
+                        <span>NETWORK TOOLS</span>
+                    </div>
+                </div>
+                <div class="side-label">Ferramentas</div>
+                <div class="nav-item active">
+                    <span class="nav-icon">⌁</span>
+                    TCP Port Scanner
+                </div>
+                <div class="sidebar-note">
+                    <span class="status-dot"></span>
+                    <div>
+                        <strong>Scanner local</strong>
+                        <small>Executando neste computador</small>
+                    </div>
+                </div>
+                <div class="sidebar-footer">PROJETO DE APRENDIZAGEM<br>Python - Flask - TCP</div>
+            </aside>
+            <main class="main-content">
+                <header class="topbar">
+                    <div>
+                        <div class="eyebrow">FERRAMENTAS DE REDE / TCP</div>
+                        <h1>Scanner de Portas</h1>
+                        <p class="subtitle">Verifique serviços TCP em dispositivos da sua rede local autorizada</p>
+                    </div>
+                    <div class="local-pill">
+                        <span class="status-dot"></span>
+                        AMBIENTE LOCAL
+                    </div>
+                </header>
+                <section class="notice"> 
+                    <span class="notice-icon">ⓘ</span>
+                    <p>
+                        <strong>Uso responsável:</strong>
+                        Utilize somente em equipamentos e redes próprios ou com autorização explícita. Endereços IP públicos são bloqueados.
+                    </p>
+                </section>
+                <section class="panel scan-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <span class="section-kicker">CONFIGURAÇÃO</span>
+                            <h2>Nova varredura</h2>
+                        </div>
+                        <span class="tiny-tag">TCP CONNECT</span>
+                    </div>
+                    <form id="scan-form">
+                        <div class="form-grid">
+                            <label class="field field-address">
+                                <span>ENDEREÇO IP</span>
+                                <input
+                                    id="address"
+                                    type="text"
+                                    value="127.0.0.1"
+                                    placeholder="Ex.: 127.0.0.1"
+                                    required
+                                >
+                                <small>Use localhost ou um IP privado autorizado</small>
+                            </label>
+                            <label class="field">
+                                <span>PORTA INICIAL</span>
+                                <input
+                                    id="start-port"
+                                    type="number"
+                                    min="1"
+                                    max="65535"
+                                    value="1"
+                                    required
+                                >
+                            </label>
+                            <label class="field">
+                                <span>PORTA FINAL</span>
+                                <input
+                                    id="end-port"
+                                    type="number"
+                                    min="1"
+                                    max="65535"
+                                    value="100"
+                                    required
+                                >
+                            </label>
+                        </div>
+                        <div class="form-bottom">
+                            <span class="range-hint">Máximo de 256 portas por análise</span>
+                            <button
+                                id="scan-button"
+                                class="primary-button"
+                                type="submit"
+                            >⌕ Iniciar varredura</button>
+                        </div>
+                    </form>
+                    <div
+                        id="error-message"
+                        class="error-message"
+                        role="alert"
+                        hidden
+                    ></div>
+                </section>
+                <section class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-label">PORTAS ANALISADAS</div>
+                        <div class="stat-value" id="total-count">-</div>
+                        <div class="stat-caption">Total no intervalo</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">PORTAS ABERTAS</div>
+                        <div class="stat-value open-value" id="open-count">-</div>
+                        <div class="stat-caption">Conexão estabelecida</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">PORTAS FECHADAS</div>
+                        <div class="stat-value" id="closed-count">-</div>
+                        <div class="stat-caption">Conexão recusada</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">SEM RESPOSTA</div>
+                        <div class="stat-value" id="no-response-count">-</div>
+                        <div class="stat-caption">Timeout ou outro erro</div>
+                    </article>
+                </section>
+                <section class="panel results-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <span class="section-kicker">RESULTADO</span>
+                            <h2>Portas identificadas</h2>
+                        </div>
+                        <button
+                            id="export-button"
+                            class="secondary-button"
+                            type="button"
+                            disabled
+                        >↓ Exportar JSON</button>
+                    </div>
+                    <div id="results-meta" class="results-meta">Nenhuma varredura realizada</div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">PORTA</th>
+                                    <th scope="col">SERVIÇO</th>
+                                    <th scope="col">ESTADO</th>
+                                    <th scope="col">BANNER</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-body">
+                                <tr>
+                                    <td colspan="4">Aguardando análise</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="panel history-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <span class="section-kicker">REGISTROS</span>
+                            <h2>Histórico de análises</h2>
+                        </div>
+                        <button
+                            id="refresh-history"
+                            class="secondary-button"
+                            type="button"
+                        >Atualizar</button>
+                    </div>
+                    <div id="history-list" class="history-list">Carregando histórico...</div>
+                </section>
+                <footer>NetScope - Scanner TCP educacional - Python + Flask</footer>
+            </main>
+        </div>
+        <script src="{{url_for('static', filename='js/app.js')}}"></script>
+    </body>
+</html>
